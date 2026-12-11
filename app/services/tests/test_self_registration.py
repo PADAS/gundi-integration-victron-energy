@@ -828,3 +828,33 @@ async def test_reference_actions_are_registered_with_the_reference_type(mocker):
     assert [a["value"] for a in data["actions"]] == ["list_dummy"]
     assert data["actions"][0]["type"] == "reference"
     assert data["actions"][0]["is_periodic_action"] is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "configured,expected",
+    [
+        ("Off-grid solar battery charge, yield and error codes, about every ten minutes.", "Off-grid solar battery charge, yield and error codes, about every ten minutes."),
+        ("A custom description", "A custom description"),
+        ("", "Default type for integrations with X Tracker"),
+        (None, "Default type for integrations with X Tracker"),
+    ],
+)
+async def test_register_integration_sends_type_description_setting(
+    mocker,
+    mock_gundi_client_v2,
+    mock_action_handlers,
+    mock_get_webhook_handler_for_fixed_json_payload,
+    configured,
+    expected,
+):
+    mocker.patch("app.services.self_registration.INTEGRATION_TYPE_DESCRIPTION", configured)
+    mocker.patch("app.services.self_registration.INTEGRATION_TYPE_SLUG", "x_tracker")
+    mocker.patch("app.services.self_registration.action_handlers", mock_action_handlers)
+    mocker.patch(
+        "app.services.self_registration.get_webhook_handler",
+        mock_get_webhook_handler_for_fixed_json_payload,
+    )
+    await register_integration_in_gundi(gundi_client=mock_gundi_client_v2)
+    data = mock_gundi_client_v2.register_integration_type.call_args.args[0]
+    assert data["description"] == expected
