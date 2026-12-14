@@ -444,3 +444,9 @@ async def test_pull_observations_additional_sensor_codes(
 
     observations = mock_send.call_args.kwargs["observations"]
     assert observations[0]["additional"] == {"Genset state": "Stopped"}
+
+
+def test_type_description_defaults_to_the_portal_text():
+    from app import settings
+
+    assert settings.INTEGRATION_TYPE_DESCRIPTION == "Off-grid solar battery charge, yield and error codes, about every ten minutes."
